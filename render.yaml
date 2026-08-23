@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: nexanoval-website
+    runtime: static
+    repo: https://github.com/bansalshubham45/nexanoval-website-codex
+    branch: main
+    buildCommand: echo "Static site ready"
+    staticPublishPath: ./
+    autoDeployTrigger: commit
