@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">Nexanoval</title>
+  <desc id="desc">Nexanoval white wordmark with a blue dotted orbit</desc>
+  <g fill="none" stroke-linecap="round">
+    <path d="M262 193C340 30 752 6 932 118" stroke="#5d76f5" stroke-width="5" opacity=".28"/>
+    <path d="M294 202C426 332 742 353 891 224" stroke="#5d76f5" stroke-width="5" opacity=".28"/>
+  </g>
+  <g fill="#5d76f5">
+    <circle cx="289" cy="122" r="15"/><circle cx="335" cy="77" r="22"/><circle cx="397" cy="45" r="26"/>
+    <circle cx="473" cy="25" r="18"/><circle cx="543" cy="17" r="12"/><circle cx="603" cy="22" r="8"/>
+    <circle cx="657" cy="33" r="5"/><circle cx="861" cy="247" r="6"/><circle cx="824" cy="280" r="10"/>
+    <circle cx="772" cy="309" r="16"/><circle cx="708" cy="331" r="21"/><circle cx="637" cy="341" r="14"/>
+    <circle cx="574" cy="337" r="9"/><circle cx="524" cy="325" r="5"/>
+  </g>
+  <text x="70" y="230" fill="#ffffff" font-family="Outfit,Arial Black,Arial,sans-serif" font-size="174" font-weight="800" letter-spacing="2">NEXANOVAL</text>
+</svg>
