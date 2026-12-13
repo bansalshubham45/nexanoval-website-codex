@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://nexanoval.in/</loc>
-    <lastmod>2026-08-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
-  </url>
+  <url><loc>https://nexanoval.in/</loc></url>
+  <url><loc>https://nexanoval.in/services/</loc></url>
+  <url><loc>https://nexanoval.in/technology/</loc></url>
+  <url><loc>https://nexanoval.in/recruitment/</loc></url>
+  <url><loc>https://nexanoval.in/marketing/</loc></url>
+  <url><loc>https://nexanoval.in/work/</loc></url>
+  <url><loc>https://nexanoval.in/about/</loc></url>
+  <url><loc>https://nexanoval.in/contact/</loc></url>
+  <url><loc>https://nexanoval.in/careers/</loc></url>
+  <url><loc>https://nexanoval.in/faq/</loc></url>
 </urlset>

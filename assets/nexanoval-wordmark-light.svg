@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1196" height="532" viewBox="205 27 1196 532" role="img" aria-labelledby="wordmark-title">
+  <title id="wordmark-title">Nexanoval</title>
+  <!-- Letter outlines redrawn against the original Nexanoval wordmark. -->
+  <path fill="#f8fafc" fill-rule="evenodd" d="
+    M218 243h34l48 65v-65h31v124h-32l-50-68v68h-31z
+    M354 243h93v25h-63v24h58v25h-58v24h63v26h-93z
+    M465 243h33l25 37 26-37h33l-42 60 43 64h-35l-25-39-26 39h-34l43-63z
+    M647 243h30l51 124h-32l-10-26h-49l-10 26h-31z M662 282l-15 36h29z
+    M747 243h34l47 65v-65h31v124h-32l-49-68v68h-31z
+    M947 237c38 0 67 28 67 66s-29 67-67 67-67-28-67-67 29-66 67-66z
+    M947 263c-22 0-37 17-37 40s15 41 37 41 37-17 37-41-15-40-37-40z
+    M1028 243h31l34 82 33-82h31l-50 124h-29z
+    M1204 243h30l51 124h-32l-10-26h-49l-10 26h-31z M1219 282l-15 36h29z
+    M1303 243h31v97h52v27h-83z"/>
+  <g fill="#8190ff">
+    <circle cx="625" cy="77" r="33"/><circle cx="717" cy="77" r="24"/>
+    <circle cx="566" cy="121" r="18"/><circle cx="789" cy="99" r="17"/>
+    <circle cx="995" cy="513" r="33"/><circle cx="915" cy="507" r="23"/>
+    <circle cx="1052" cy="471" r="18"/><circle cx="847" cy="490" r="17"/>
+  </g>
+  <g fill="#9aa6ff">
+    <circle cx="567" cy="172" r="11"/><circle cx="848" cy="126" r="12"/>
+    <circle cx="886" cy="149" r="9"/><circle cx="917" cy="171" r="6"/>
+    <circle cx="1051" cy="421" r="12"/><circle cx="794" cy="465" r="12"/>
+    <circle cx="753" cy="444" r="8"/><circle cx="723" cy="424" r="6"/>
+  </g>
+</svg>
