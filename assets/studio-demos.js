@@ -8,6 +8,12 @@
   const steps = [...demo.querySelectorAll('[name="studio-step"]')];
   const projects = [...demo.querySelectorAll('[name="studio-example"]')];
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const params = new URLSearchParams(location.search);
+  const selectedProject = projects.find(input => input.value === params.get('example'));
+  const selectedStage = steps.find(input => input.value === params.get('stage'));
+  if (selectedProject) selectedProject.checked = true;
+  if (selectedStage) selectedStage.checked = true;
+  const enquiryLink = document.querySelector('[data-example-enquiry]');
   let animations = [];
   let previousStep = 0;
   let previousProject = 0;
@@ -30,9 +36,18 @@
     const direction = Math.sign(projectIndex - previousProject || stepIndex - previousStep);
     previousProject = projectIndex;
     previousStep = stepIndex;
-    nextText.textContent = following ? 'Next: ' + following.dataset.label : 'Back to brief';
+    nextText.textContent = following ? 'Next ' + following.dataset.label : 'Back to brief';
     next.dataset.direction = following ? 'next' : 'back';
-    demo.dispatchEvent(new Event('studio-update'));
+    if (enquiryLink) {
+      enquiryLink.href = '/contact/?service=technology&idea=' + example.value + '#enquiry';
+    }
+    if (initialized && projects.length > 1) {
+      const url = new URL(location.href);
+      url.searchParams.set('example', example.value);
+      url.searchParams.set('stage', step.value);
+      history.replaceState(history.state, '', url);
+    }
+    document.dispatchEvent(new Event('studio-update'));
     if (!initialized) {
       initialized = true;
       return;
@@ -45,14 +60,14 @@
     const ease = 'cubic-bezier(.19,.78,.21,1)';
     const comeIn = (item, x, y, duration, delay) => {
       animations.push(item.animate([
-        { opacity: .18, transform: 'translate3d(' + x + 'px, ' + y + 'px, 0)' },
+        { opacity: .48, transform: 'translate3d(' + x + 'px, ' + y + 'px, 0)' },
         { opacity: 1, transform: 'none' }
       ], { duration, delay, easing: ease, fill: 'backwards' }));
     };
-    comeIn(pane.querySelector('.demo-story'), direction * 12, 0, 390, 0);
-    comeIn(pane.querySelector('.demo-visual'), direction * 16, 3, 460, 16);
+    comeIn(pane.querySelector('.demo-story'), direction * 9, 0, 310, 0);
+    comeIn(pane.querySelector('.demo-visual'), direction * 12, 2, 370, 12);
     pane.querySelectorAll('.studio-demo-flow li, .studio-demo-ui-body > *, .studio-demo-handoff').forEach((item, index) => {
-      comeIn(item, 0, 8, 400, 45 + index * 55);
+      comeIn(item, 0, 6, 320, 28 + index * 35);
     });
   }
 
@@ -72,6 +87,11 @@
     }
   });
   motion.addEventListener('change', stopMotion);
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    initialized = false;
+    update();
+  });
   update();
   next.hidden = false;
 })();

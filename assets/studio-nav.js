@@ -16,7 +16,7 @@
     strokes.append(bottomStroke);
   }
 
-  const mobile = window.matchMedia('(max-width: 760px)');
+  const isCompact = () => getComputedStyle(toggle).display !== 'none';
   const menuIsOpen = () => toggle.getAttribute('aria-expanded') === 'true';
 
   const setMenu = (open, focusLeaving = false) => {
@@ -24,17 +24,28 @@
     toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     header.classList.toggle('studio-menu-open', open);
     header.classList.toggle('studio-menu-focus-exit', focusLeaving);
-    nav.inert = mobile.matches && !open;
+    nav.inert = isCompact() && !open;
     if (!open) services.open = false;
   };
 
+  // The scroll handler reads a single offset. Only touch the DOM when the state changes.
   const updateElevation = () => header.toggleAttribute('data-scrolled', window.scrollY > 12);
   updateElevation();
   window.addEventListener('scroll', updateElevation, { passive: true });
-  setMenu(false);
   header.classList.add('studio-nav-ready');
+  setMenu(false);
 
   toggle.addEventListener('click', () => setMenu(!menuIsOpen()));
+  // Hide the panel before a browser snapshots this page for a cross-page transition.
+  nav.addEventListener('click', event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest('a[href]');
+    if (!link) return;
+    if (menuIsOpen()) toggle.focus({ preventScroll: true });
+    else if (services.contains(link)) summary.focus({ preventScroll: true });
+    setMenu(false, true);
+  });
+
   // History navigation can restore expanded controls from the page cache.
   window.addEventListener('pageshow', event => {
     if (event.persisted) {
@@ -71,10 +82,19 @@
     }
   });
 
-  mobile.addEventListener('change', ({ matches }) => {
+  let compact = isCompact();
+  function syncHeader() {
+    const next = isCompact();
+    if (next === compact) return;
+    compact = next;
     const focused = document.activeElement;
-    if (matches && nav.contains(focused)) toggle.focus({ preventScroll: true });
-    if (!matches && (focused === toggle || services.contains(focused))) summary.focus({ preventScroll: true });
+    if (compact && nav.contains(focused)) toggle.focus({ preventScroll: true });
     setMenu(false);
-  });
+    if (!compact && (focused === toggle || services.contains(focused))) summary.focus({ preventScroll: true });
+  }
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(syncHeader);
+    observer.observe(header);
+    observer.observe(toggle);
+  } else window.addEventListener('resize', syncHeader);
 })();

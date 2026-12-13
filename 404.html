@@ -7,10 +7,10 @@
   <title>Page Not Found | Nexanoval Tech</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=71cff7768d">
-  <link rel="stylesheet" href="/assets/studio-theme.css">
+  <link rel="stylesheet" href="/styles.css?v=fd6fd873a6">
+  <link rel="stylesheet" href="/assets/studio-theme.css?v=9f3a04a7bb">
   <meta name="theme-color" content="#f7f8fc">
-  <link rel="stylesheet" href="/assets/studio-nav.css">
+  <link rel="stylesheet" href="/assets/studio-nav.css?v=a1044e8da0">
 </head>
 <body class="site-missing">
   <a class="skip-link" href="#top">Skip to main content</a>
@@ -20,47 +20,74 @@
         <img src="/assets/nexanoval-wordmark.svg" width="1196" height="532" alt="Nexanoval">
       </a>
       <button class="studio-menu-toggle" type="button" aria-label="Open menu" aria-controls="studio-primary-nav" aria-expanded="false">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 7h14M3 13h14"/></svg>
-        <span class="studio-menu-label" aria-hidden="true">Menu</span>
+        <svg class="nav-symbol" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h14M3 13h14"/></svg>
       </button>
       <nav class="studio-nav" id="studio-primary-nav" aria-label="Primary navigation">
         <ul>
           <li>
             <details class="studio-services">
-              <summary>
-                Services
-                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
-              </summary>
+              <summary>Services <svg class="down" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></summary>
               <ul class="studio-services-panel">
-                <li><a href="/technology/">Technology</a></li>
-                <li><a href="/recruitment/">Recruitment</a></li>
-                <li><a href="/marketing/">Digital marketing</a></li>
-                <li><a href="/services/">All services</a></li>
+                <li><a href="/technology/"><span>Technology<small>Websites, portals and automation</small></span></a></li>
+                <li><a href="/recruitment/"><span>Recruitment<small>Sourcing and screening</small></span></a></li>
+                <li><a href="/marketing/"><span>Digital marketing<small>Search, content and campaigns</small></span></a></li>
+                <li><a href="/services/">Compare all services <svg class="arrow" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg></a></li>
               </ul>
             </details>
           </li>
           <li><a href="/work/">Project ideas</a></li>
           <li><a href="/about/">About</a></li>
+          <li><a href="/faq/">FAQ</a></li>
         </ul>
       </nav>
-      <a class="studio-contact" href="/contact/" data-cta="enquiry">
-        Let’s talk
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15 15 5M6 5h9v9"/></svg>
-      </a>
+      <a class="studio-contact" href="/contact/" data-cta="enquiry">Contact <svg class="diagonal" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15 15 5M6 5h9v9"/></svg></a>
     </div>
   </header>
   <main class="page-hero studio-page-hero studio-page-hero--compact section" id="top" tabindex="-1">
     <div class="page-hero-inner page-intro">
       <p class="eyebrow">Nexanoval Tech · 404</p>
       <h1>Page not found</h1>
-      <p>The page may have moved or the address may be incorrect. You can find our services or get in touch below.</p>
+      <p>The address may have changed. Try the homepage or browse our services.</p>
       <div class="page-actions">
-        <a class="button" href="/services/">Explore services</a>
-        <a class="hero-link" href="/">Back to the homepage</a>
-        <a class="hero-link" href="/contact/">Contact Nexanoval</a>
+        <a class="button" href="/">Back to the homepage <svg class="arrow" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg></a>
+        <a class="hero-link" href="/services/">Explore services <svg class="arrow" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg></a>
       </div>
     </div>
   </main>
-  <script src="/assets/studio-nav.js" defer></script>
+  <footer class="site-footer" id="company-details">
+    <div class="footer-identity">
+      <a class="brand footer-brand" href="/" aria-label="Nexanoval Tech home"><img class="brand-logo" src="/assets/nexanoval-wordmark-light.svg" width="1196" height="532" loading="lazy" decoding="async" alt="Nexanoval"></a>
+      <p>Nexanoval Tech Private Limited</p>
+      <p>Noida, Uttar Pradesh, India</p>
+      <a href="/#company-details">Company details</a>
+    </div>
+    <nav aria-label="Services">
+      <h2>Services</h2>
+      <a href="/technology/">Technology</a>
+      <a href="/recruitment/">Recruitment</a>
+      <a href="/marketing/">Digital marketing</a>
+      <a href="/services/">Compare services</a>
+    </nav>
+    <nav aria-label="Company">
+      <h2>Company</h2>
+      <a href="/about/">About</a>
+      <a href="/work/">Project ideas</a>
+      <a href="/careers/" data-cta="candidate">Careers</a>
+      <a href="/faq/">FAQ</a>
+    </nav>
+    <div class="footer-contact">
+      <h2>Get in touch</h2>
+      <a href="mailto:hello@nexanoval.in" data-cta="email">hello@nexanoval.in <svg class="diagonal" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15 15 5M6 5h9v9"/></svg></a>
+      <a href="/contact/" data-cta="enquiry">Prepare an enquiry</a>
+    </div>
+    <div class="footer-bottom">
+      <small>© <span id="year">2026</span> Nexanoval Tech Private Limited</small>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+      <a href="#top">Back to top <svg class="up" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16V4m-5 5 5-5 5 5"/></svg></a>
+    </div>
+  </footer>
+  <script src="/script.js?v=5bdc564b54"></script>
+  <script src="/assets/studio-nav.js?v=ed146934be" defer></script>
 </body>
 </html>

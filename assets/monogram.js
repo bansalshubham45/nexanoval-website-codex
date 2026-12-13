@@ -45,7 +45,7 @@
   let ready = false;
   let pausedByUser = false;
   let firstPlay = true;
-  const start = performance.now();
+  let start;
 
   function fallback() {
     ready = false;
@@ -116,8 +116,17 @@
   });
 
   function syncVisibility() {
-    if (!inView || document.hidden || motion.matches) film.pause();
-    else if (!film.ended && !pausedByUser) play();
+    if (!inView || document.hidden || motion.matches) {
+      film.pause();
+      return;
+    }
+    // A link to an example can open below the hero. Load the film only on view.
+    if (!film.hasAttribute('src')) {
+      start = performance.now();
+      film.src = matchMedia('(max-width: 700px)').matches
+        ? '/assets/monogram-motion-small.webm'
+        : '/assets/monogram-motion.webm';
+    } else if (!film.ended && !pausedByUser) play();
   }
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
@@ -134,7 +143,5 @@
     }
     syncVisibility();
   });
-  film.src = matchMedia('(max-width: 700px)').matches
-    ? '/assets/monogram-motion-small.webm'
-    : '/assets/monogram-motion.webm';
+  syncVisibility();
 })();

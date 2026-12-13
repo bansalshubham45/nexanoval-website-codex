@@ -1,5 +1,10 @@
 document.documentElement.classList.add('js');
 
+// Open deep links at their destination, then allow smooth in-page navigation.
+window.addEventListener('pageshow', () => {
+  requestAnimationFrame(() => document.documentElement.classList.add('smooth-links'));
+}, { once: true });
+
 const year = document.getElementById('year');
 if (year) year.textContent = new Date().getFullYear();
 
@@ -17,7 +22,26 @@ if (reducedMotion || !('IntersectionObserver' in window)) {
     }
   }), { threshold: .05, rootMargin: "0px 0px 5% 0px" });
   reveals.forEach(el => observer.observe(el));
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', event => {
+    if (event.matches) { observer.disconnect(); showAll(); }
+  });
 }
+
+// The native radios are clipped to one pixel. Keep their full visible label in view
+// when tabbing between groups on short screens or with a larger font.
+document.addEventListener('focusin', event => {
+  const input = event.target;
+  if (!input.matches('input[type="radio"]:focus-visible')) return;
+  const label = input.labels[0];
+  if (!label) return;
+  const header = document.querySelector('.studio-header');
+  const inset = header && getComputedStyle(header).position === 'sticky'
+    ? header.getBoundingClientRect().bottom : 0;
+  const box = label.getBoundingClientRect();
+  if (box.top < inset + 6 || box.bottom > innerHeight - 6) {
+    label.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }
+});
 
 // Cross-page links should open the requested answer, including in history navigation.
 const faq = document.querySelector('.faq-list');
@@ -32,172 +56,164 @@ if (faq) {
   window.addEventListener('hashchange', showAnswer);
 }
 
-const pageParams = new URLSearchParams(location.search);
-
-const enquiry = document.querySelector('[data-form="enquiry"]');
-
-if (enquiry) {
-  const service = enquiry.elements.service;
-  if (Array.from(service.options).some(option => option.value === pageParams.get('service'))) {
-    service.value = pageParams.get('service');
-  }
-  if (pageParams.get('mode') === 'call') enquiry.elements.mode.value = 'call';
-}
-
-const readCV = file => new Promise((resolve, reject) => {
-  const reader = new FileReader();
-  reader.onload = () => resolve(reader.result.split(',')[1]);
-  reader.onerror = () => reject(new Error('The PDF could not be read. Please select it again.'));
-  reader.readAsDataURL(file);
-});
-
-function enablePreviewForm(form) {
-  const section = form.closest('.form-card');
-  const status = form.querySelector('.form-status');
-  const submit = form.querySelector('[type="submit"]');
-  let submissionId;
-
-  section.querySelector('[data-form-fallback]').hidden = true;
-  const notice = section.querySelector('[data-preview-notice]');
-  notice.textContent = form.dataset.form === 'candidate'
-    ? 'Local preview. Upload a sample PDF only. Test submissions stay on this computer.'
-    : 'Local preview. Use test details only. Submissions are saved on this computer.';
-  notice.hidden = false;
-  if (form === enquiry) submit.textContent = 'Save test enquiry';
-  form.hidden = false;
-  form.addEventListener('input', () => { submissionId = undefined; });
-
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    submit.disabled = true;
-    form.setAttribute('aria-busy', 'true');
-    status.dataset.state = 'pending';
-    status.textContent = 'Saving your test submission…';
-
+// Drafts are prepared in the browser. Only the visitor's email app can send them.
+const recipient = 'hello@nexanoval.in';
+const copyEmail = document.querySelector('[data-copy-email]');
+if (copyEmail) {
+  const feedback = document.querySelector('[data-copy-status]');
+  copyEmail.hidden = false;
+  copyEmail.addEventListener('click', async () => {
     try {
-      submissionId ??= crypto.randomUUID();
-      const fields = Object.fromEntries(new FormData(form));
-      if (form.dataset.form === 'candidate') {
-        const file = fields.resume;
-        if (!file?.size || file.size > 5 * 1024 * 1024 || !file.name.toLowerCase().endsWith('.pdf')) {
-          throw new Error('Please choose a PDF CV up to 5 MB.');
-        }
-        fields.resume = await readCV(file);
-      }
-      fields.submissionId = submissionId;
-
-      const response = await fetch(form.action, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(fields),
-      });
-      const result = await response.json();
-      if (!response.ok || !result.saved) throw new Error(result.error || 'The test submission could not be saved.');
-
-      form.reset();
-      submissionId = undefined;
-      status.dataset.state = 'success';
-      status.textContent = fields.mode === 'call'
-        ? 'Test call request saved on this computer. No calendar booking was made.'
-        : 'Test submission saved on this computer.';
-    } catch (error) {
-      status.dataset.state = 'error';
-      status.textContent = `${error.message} You can also contact us by email.`;
-    } finally {
-      form.removeAttribute('aria-busy');
-      submit.disabled = false;
+      await navigator.clipboard.writeText(recipient);
+      feedback.textContent = 'Email address copied.';
+    } catch {
+      const link = document.querySelector('.email-direct a');
+      const range = document.createRange();
+      range.selectNodeContents(link.firstChild);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      feedback.textContent = 'Select and copy the email address above.';
     }
   });
 }
 
-// The live site is static. Visitors review and send their message in their own email app.
-function enableEmailEnquiry(form) {
-  const section = form.closest('.form-card');
-  const status = form.querySelector('.form-status');
-  const copy = form.querySelector('[data-copy-brief]');
-  const manual = form.querySelector('[data-manual-copy]');
+const enquiry = document.querySelector('[data-form="enquiry"]');
+if (enquiry) {
+  const params = new URLSearchParams(location.search);
+  const form = enquiry.elements;
+  const service = form.namedItem('service');
+  const brief = form.namedItem('brief');
+  const help = document.getElementById('brief-help');
+  const status = enquiry.querySelector('.form-status');
+  const manual = enquiry.querySelector('[data-manual-copy]');
   const text = manual.querySelector('textarea');
-  const recipient = 'hello@nexanoval.in';
-  const message = () => {
-    const fields = form.elements;
-    return [
-      fields.service.selectedOptions[0].textContent,
-      fields.mode.selectedOptions[0].textContent,
-      'Name: ' + fields.name.value.trim(),
-      'Company: ' + fields.company.value.trim(),
-      'Work email: ' + fields.email.value.trim(),
-      fields.timeline.value.trim() && 'Target timeline: ' + fields.timeline.value.trim(),
-      fields.budget.value.trim() && 'Estimated budget (INR): ' + fields.budget.value.trim(),
-    ].filter(Boolean).join('\r\n') + '\r\n\r\n' + fields.brief.value.trim().replace(/\n/g, '\r\n');
+  const copy = enquiry.querySelector('[data-copy-brief]');
+  const prompts = new Map([
+    ['technology', 'Who will use it? Describe the task, any tools you use now and the change you need.'],
+    ['marketing', 'What do you sell, who should see it and what do you want them to do next?'],
+    ['recruitment', 'Include the role, location, key skills and when you hope to hire.'],
+  ]);
+  // Only recognised example IDs are accepted. Never copy free text from a URL into a message.
+  const ideas = new Map([
+    ['website', 'We need a product catalogue where buyers can compare specifications and ask for a quote on a specific item.'],
+    ['portal', 'We’d like customers to sign in, submit a request and see its progress without having to email us for updates.'],
+    ['dashboard', 'Our team needs one view of open requests, who owns each one and which decisions are overdue.'],
+    ['workflow', 'We want to route new enquiries to the right team automatically and flag incomplete requests for review.'],
+  ]);
+  const requested = params.get('service');
+  if (Array.from(service.options).some(option => option.value === requested)) service.value = requested;
+  const example = ideas.get(params.get('idea'));
+  if (example && service.value === 'technology' && !brief.value) brief.value = example;
+
+  const defaultHelp = help.textContent;
+  const updateHelp = () => {
+    help.textContent = (brief.value === example && service.value === 'technology')
+      ? 'Edit this example to suit your business before sending it.'
+      : prompts.get(service.value) || defaultHelp;
   };
+  updateHelp();
+  service.addEventListener('change', () => {
+    if (example && brief.value === example && service.value !== 'technology') brief.value = '';
+    if (example && !brief.value && service.value === 'technology') brief.value = example;
+    updateHelp();
+  });
+
+  function draft() {
+    brief.setCustomValidity(brief.value.trim() ? '' : 'Please add a message.');
+    if (!enquiry.reportValidity()) return;
+    const name = form.namedItem('name').value.trim();
+    const company = form.namedItem('company').value.trim();
+    const subject = service.value === 'other' ? 'Project enquiry' : service.selectedOptions[0].textContent + ' enquiry';
+    const body = [
+      'Hello Nexanoval,',
+      service.value === 'other' ? '' : 'I’m interested in ' + service.selectedOptions[0].textContent.toLowerCase() + '.',
+      brief.value.trim().replace(/\r?\n/g, '\r\n'),
+      [name, company].filter(Boolean).join('\r\n'),
+    ].filter(Boolean).join('\r\n\r\n');
+    return { subject, body };
+  }
+
   function selectText(body) {
     manual.hidden = false;
     text.value = body;
-    status.textContent = 'Copy the text above and send it to ' + recipient + ' in your email app.';
     text.focus();
     text.select();
+    status.textContent = 'Copy the draft below and send it to ' + recipient + ' from your email app.';
   }
-  form.addEventListener('input', () => {
+
+  enquiry.addEventListener('input', () => {
+    brief.setCustomValidity('');
+    updateHelp();
     status.textContent = '';
     manual.hidden = true;
     text.value = '';
   });
+
   copy.addEventListener('click', async () => {
-    if (!form.reportValidity()) return;
-    const body = message();
+    const message = draft();
+    if (!message) return;
     try {
-      await navigator.clipboard.writeText(body);
-      status.textContent = 'Brief copied. Paste it into a message to ' + recipient + ' and send it.';
+      await navigator.clipboard.writeText(message.body);
+      manual.hidden = true;
+      status.textContent = 'Draft copied. Paste it into an email to ' + recipient + ' and send it.';
     } catch {
-      selectText(body);
+      selectText(message.body);
     }
   });
-  form.addEventListener('submit', event => {
+
+  enquiry.addEventListener('submit', event => {
     event.preventDefault();
-    const subject = form.elements.mode.value === 'call' ? 'Introductory call request' : 'Project enquiry';
-    const body = message();
-    const url = 'mailto:' + recipient + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-    // Long mailto links can be truncated by the browser or the OS.
-    if (url.length > 1900) return selectText(body);
-    status.textContent = 'Send the draft in your email app. If it didn’t open, use “Copy brief” and email ' + recipient + '.';
+    const message = draft();
+    if (!message) return;
+    const url = 'mailto:' + recipient + '?subject=' + encodeURIComponent(message.subject) +
+      '&body=' + encodeURIComponent(message.body);
+    if (url.length > 1900) return selectText(message.body);
+    status.textContent = 'Review and send the email in your app. If the app didn’t open, copy the draft and email ' + recipient + '.';
     window.location.href = url;
   });
-  section.querySelector('[data-form-fallback]').hidden = true;
-  section.querySelector('[data-email-help]').hidden = false;
-  copy.hidden = false;
-  form.hidden = false;
+
+  document.querySelector('[data-form-fallback]').hidden = true;
+  document.querySelector('[data-email-help]').hidden = false;
+  enquiry.hidden = false;
 }
 
-async function connectForms() {
-  const useEmail = () => { if (enquiry) enableEmailEnquiry(enquiry); };
-  if (!['localhost', '127.0.0.1'].includes(location.hostname)) return useEmail();
-
-  try {
-    const response = await fetch('/api/status');
-    if (!response.ok || !(await response.json()).preview) return useEmail();
-  } catch {
-    return useEmail();
-  }
-
-  document.querySelectorAll('[data-form]').forEach(enablePreviewForm);
-
-  const count = (event, label = '') => {
-    fetch('/api/events', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ page: location.pathname, event, label }),
-      keepalive: true,
-    }).catch(() => {});
-  };
-
-  count('page_view');
-  document.addEventListener('click', event => {
-    const link = event.target.closest('a[data-cta]');
-    if (link) count('cta_click', link.dataset.cta);
+// The selectors and example cards also work without JavaScript, using native radio buttons.
+const chooser = document.querySelector('.service-switch, .idea-explorer');
+if (chooser) {
+  const options = [...chooser.querySelectorAll('.choice-input')];
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const param = chooser.classList.contains('idea-explorer') ? 'idea' : 'service';
+  const query = new URLSearchParams(location.search);
+  const requested = query.get(param) || (location.hash === '#community-website' ? 'portal' : null);
+  const initial = options.find(option => option.value === requested);
+  if (initial) initial.checked = true;
+  let animation;
+  const stop = () => animation?.cancel();
+  motion.addEventListener('change', stop);
+  chooser.addEventListener('change', event => {
+    if (!options.includes(event.target)) return;
+    const panel = chooser.querySelector('[data-illustration="' + event.target.value + '"]');
+    const url = new URL(location.href);
+    url.searchParams.set(param, event.target.value);
+    if (url.hash === '#community-website') url.hash = '#build-demo';
+    history.replaceState(history.state, '', url);
+    document.dispatchEvent(new Event('studio-update'));
+    stop();
+    if (!motion.matches && panel?.animate) {
+      animation = panel.animate([
+        { opacity: .58, transform: 'translateY(7px)' },
+        { opacity: 1, transform: 'none' },
+      ], { duration: 340, easing: 'cubic-bezier(.2,.76,.2,1)' });
+    }
+    // A choice made near the bottom of a phone should reveal the selected example.
+    const rect = panel?.getBoundingClientRect();
+    if (rect && rect.top > innerHeight - 120 && matchMedia('(max-width: 960px)').matches) {
+      const controls = chooser.querySelector('fieldset');
+      controls.scrollIntoView({ block: 'start', behavior: motion.matches ? 'instant' : 'smooth' });
+    }
   });
 }
-
-connectForms();
 
 // The still image reserves its final size. Only a visible illustration gets a short clip.
 function enableGlassMotion() {
@@ -210,8 +226,8 @@ function enableGlassMotion() {
 
   const entries = new Map();
   const visible = host => {
-    const pane = host.closest('.studio-demo-pane');
-    return !motion.matches && !document.hidden && entries.get(host).inView &&
+    const pane = host.closest('.studio-demo-pane, [data-illustration]');
+    return !motion.matches && !document.hidden && entries.get(host).inView && host.getClientRects().length > 0 &&
       (!pane || getComputedStyle(pane).visibility === 'visible');
   };
 
@@ -288,6 +304,6 @@ function enableGlassMotion() {
   const syncAll = () => entries.forEach((_, host) => sync(host));
   document.addEventListener('visibilitychange', syncAll);
   motion.addEventListener('change', syncAll);
-  document.querySelector('[data-studio-demo]')?.addEventListener('studio-update', syncAll);
+  document.addEventListener('studio-update', syncAll);
 }
 enableGlassMotion();
